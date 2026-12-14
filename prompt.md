@@ -233,7 +233,7 @@ nは4,6,8の3パターン。4,6,8機同時にロックして攻撃できる。
 長射程の対地対艦ミサイル。対地の場合はトップアタック方式、対艦の場合は海面から接近する方式に自動で切り替えられる。威力が高いほかCIWSに撃墜されるリスクが低い。
 
 - マルチロック系ミサイル。(nAGM)
-nは4,8の2パターン。4,6,8目標同時にロックして攻撃できる。
+nは4,8の2パターン。4,8目標同時にロックして攻撃できる。
 数字が増えるほど射程が伸びる。
 
 - SOD
@@ -260,12 +260,12 @@ nは4,8の2パターン。4,6,8目標同時にロックして攻撃できる。
 レールガン。LAAMと同程度の射程を持ち、射程ギリギリの目標に到達するまで1秒程度のスピード。  
 LASM程度の威力を持っている。性能はバカ高いが命中させるには技術が必要。
 
-- ESM  
+- ECM  
 ジャミングを行う。範囲内の敵のロックオンやミサイルの誘導を妨害する。
 
-- ECM  
+- ESM  
 電子支援。範囲内の味方のロックオン速度、射程やミサイルの誘導を強化する。  
-ESMの範囲に被せることで効果の相殺ができる。
+ECMの範囲に被せることで効果の相殺ができる。
 
 - MGP  
 マシンガンポッド。機関砲を追加で2門搭載する。
@@ -277,30 +277,30 @@ ESMの範囲に被せることで効果の相殺ができる。
 選べる戦闘機は以下の通りです。
 
 ### 戦闘機
-- F-4 PhantomII
-- F-14D SuperTomCat
+- F-4 Phantom II
+- F-14D Super Tomcat
 - F-15C Eagle
-- F-15EX EagleII
-- F-16V FightingFalcon
-- F/A-18F SuperHornet
+- F-15EX Eagle II
+- F-16V Fighting Falcon
+- F/A-18F Super Hornet
 - F-22A Raptor
-- F-35A LightningII
-- mig-21 Fishbed
-- mig-29 Fulclum
-- mig-31 Foxhound
-- Su-27 Flunker
-- Su-30 Flunker-C
-- Su-33 Flunker-D
-- Su-35 Flunker-M
+- F-35A Lightning II
+- MiG-21 Fishbed
+- MiG-29 Fulcrum
+- MiG-31 Foxhound
+- Su-27 Flanker
+- Su-30 Flanker-C
+- Su-33 Flanker-D
+- Su-35 Flanker-M
 - Su-37 Terminator
 - Su-47 Berkut
 - Su-57 Felon
-- Tyhoon
+- Typhoon
 - Gripen-E
 
 ### 攻撃機
-- A-10C Thunderbolt
-- F-15E StrikeEagle
+- A-10C Thunderbolt II
+- F-15E Strike Eagle
 - Su-34 Fullback
 
 ### 爆撃機
