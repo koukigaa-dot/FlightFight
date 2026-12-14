@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FLIGHT FIGHT // TACTICAL AIR COMBAT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Persistent 3D WebGL viewport (also used for live hangar / title backdrop) -->
+  <canvas id="gl-canvas"></canvas>
+
+  <!-- In-game 2D HUD Canvas -->
+  <canvas id="hud-canvas" class="hidden"></canvas>
+
+  <!-- Subtle PS2 CRT scanline layer -->
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
+  <!-- Pointer lock prompt during gameplay when unlocked -->
+  <div id="pointer-lock-banner" class="hidden">
+    <div class="banner-box">
+      <div class="banner-title">FLIGHT STICK DISENGAGED</div>
+      <div class="banner-sub">画面をクリックして操縦を開始 / ESCでポーズ</div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       1. TITLE SCREEN
+       ========================================================= -->
+  <section id="screen-title" class="screen active">
+    <div class="title-frame">
+      <div class="top-telemetry">
+        <span>SYS // TACTICAL FLIGHT SIMULATOR VER 0.1 [PHASE 1]</span>
+        <span id="title-status-indicator">LINK: STANDBY</span>
+      </div>
+
+      <div class="title-center">
+        <div class="title-eyebrow">OPERATION SKYLINE // ARCADE COMBAT</div>
+        <h1 class="game-logo">FLIGHT <span>FIGHT</span></h1>
+        <p class="title-tagline">SUPERSONIC AIR SUPERIORITY &amp; TACTICAL STRIKE</p>
+
+        <nav class="menu-stack" aria-label="Main Menu">
+          <button id="btn-title-start" class="ac-btn primary">
+            <span class="btn-code">01</span>
+            <span class="btn-label">MISSION SELECT</span>
+            <span class="btn-jp">ステージ選択</span>
+          </button>
+          <button id="btn-title-settings" class="ac-btn">
+            <span class="btn-code">02</span>
+            <span class="btn-label">OPTIONS</span>
+            <span class="btn-jp">設定</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="bottom-telemetry">
+        <span>CONTROLS: MOUSE [PITCH/ROLL] / W-S [THRUST] / A-D [YAW] / A+D [AUTOPILOT]</span>
+        <span>PS2 TACTICAL INTERFACE</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       2. SETTINGS SCREEN
+       ========================================================= -->
+  <section id="screen-settings" class="screen">
+    <div class="panel-shell">
+      <header class="screen-header">
+        <div>
+          <div class="header-code">SYSTEM CONFIGURATION</div>
+          <h2>OPTIONS <span>// 設定</span></h2>
+        </div>
+        <div class="header-actions">
+          <button id="btn-settings-reset" class="ac-btn small warn">デフォルトに戻す</button>
+          <button id="btn-settings-back" class="ac-btn small">戻る</button>
+        </div>
+      </header>
+
+      <div class="settings-grid">
+        <!-- Basic Settings -->
+        <div class="ac-panel">
+          <h3 class="panel-title">BASIC SETTINGS <span>基本設定</span></h3>
+
+          <div class="setting-row">
+            <label for="opt-difficulty">難易度 (DIFFICULTY)</label>
+            <div class="segmented" id="opt-difficulty-group">
+              <button data-diff="Easy" class="seg-btn">EASY</button>
+              <button data-diff="Normal" class="seg-btn">NORMAL</button>
+              <button data-diff="Hard" class="seg-btn">HARD</button>
+              <button data-diff="Ace" class="seg-btn">ACE</button>
+            </div>
+            <div id="opt-difficulty-desc" class="setting-hint"></div>
+          </div>
+
+          <div class="setting-row">
+            <label for="opt-volume-master">マスター音量 <span id="val-volume-master" class="val-badge">70%</span></label>
+            <input id="opt-volume-master" type="range" min="0" max="100" step="1" />
+          </div>
+
+          <div class="setting-row">
+            <label for="opt-volume-bgm">BGM 音量 <span id="val-volume-bgm" class="val-badge">50%</span></label>
+            <input id="opt-volume-bgm" type="range" min="0" max="100" step="1" />
+          </div>
+
+          <div class="setting-row">
+            <label for="opt-volume-se">SE 音量 <span id="val-volume-se" class="val-badge">80%</span></label>
+            <input id="opt-volume-se" type="range" min="0" max="100" step="1" />
+          </div>
+
+          <div class="setting-row">
+            <label>画質 (GRAPHICS QUALITY)</label>
+            <div class="segmented" id="opt-quality-group">
+              <button data-quality="Low" class="seg-btn">LOW</button>
+              <button data-quality="Medium" class="seg-btn">MEDIUM</button>
+              <button data-quality="High" class="seg-btn">HIGH</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Control Settings -->
+        <div class="ac-panel">
+          <h3 class="panel-title">FLIGHT CONTROLS <span>操作設定</span></h3>
+
+          <div class="setting-row">
+            <label for="opt-sensitivity">マウス感度 (PITCH / ROLL) <span id="val-sensitivity" class="val-badge">1.00</span></label>
+            <input id="opt-sensitivity" type="range" min="0.3" max="2.5" step="0.05" />
+            <div class="setting-hint">※ピッチ・ロールはクリック無しのマウスカーソル移動で固定です（下移動=ピッチアップ / 上移動=ピッチダウン / 左右=ロール）。</div>
+          </div>
+
+          <div class="setting-row">
+            <label>キーバインド設定 (KEYBINDS) <span class="hint-inline">クリック後に変更したいキー/ボタンを押下</span></label>
+            <div id="keybind-list" class="keybind-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       3. STAGE SELECT SCREEN
+       ========================================================= -->
+  <section id="screen-stage" class="screen">
+    <div class="panel-shell">
+      <header class="screen-header">
+        <div>
+          <div class="header-code">SORTIE BRIEFING // OPERATION LIST</div>
+          <h2>MISSION SELECT <span>// ステージ選択</span></h2>
+        </div>
+        <div class="header-actions">
+          <span class="diff-pill">DIFFICULTY: <strong id="stage-diff-label">NORMAL</strong></span>
+          <button id="btn-stage-back" class="ac-btn small">タイトルへ</button>
+        </div>
+      </header>
+
+      <div class="stage-layout">
+        <div class="ac-panel stage-list-panel">
+          <h3 class="panel-title">MISSIONS <span>出撃可能任務</span></h3>
+          <div id="mission-list" class="mission-list"></div>
+        </div>
+
+        <div class="ac-panel stage-detail-panel">
+          <h3 class="panel-title">TACTICAL BRIEFING <span>作戦概要</span></h3>
+          <div id="mission-detail" class="mission-detail"></div>
+          <div class="stage-footer">
+            <button id="btn-stage-proceed" class="ac-btn primary">
+              <span class="btn-code">NEXT</span>
+              <span class="btn-label">SORTIE PREP</span>
+              <span class="btn-jp">出撃準備へ</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       4. SORTIE PREP SCREEN (Hangar / Loadout / Customize)
+       ========================================================= -->
+  <section id="screen-sortie" class="screen">
+    <div class="panel-shell sortie-shell">
+      <header class="screen-header">
+        <div>
+          <div class="header-code" id="sortie-mission-code">MISSION 01</div>
+          <h2>SORTIE PREP <span>// 出撃準備</span></h2>
+        </div>
+        <div class="header-actions">
+          <button id="btn-sortie-back" class="ac-btn small">ステージ選択へ</button>
+        </div>
+      </header>
+
+      <div class="sortie-layout">
+        <!-- Left: Aircraft selector -->
+        <div class="ac-panel sortie-col">
+          <h3 class="panel-title">AIRCRAFT <span>機体選択 (24機)</span></h3>
+          <div class="aircraft-filter-tabs" id="aircraft-filter-tabs">
+            <button data-cat="ALL" class="tab-btn active">ALL</button>
+            <button data-cat="FIGHTER" class="tab-btn">戦闘機</button>
+            <button data-cat="ATTACKER" class="tab-btn">攻撃機</button>
+            <button data-cat="BOMBER" class="tab-btn">爆撃機</button>
+          </div>
+          <div id="aircraft-list" class="aircraft-list"></div>
+        </div>
+
+        <!-- Center: Transparent viewport over 3D hangar + stats -->
+        <div class="sortie-center">
+          <div class="hangar-viewport-frame">
+            <div class="hangar-label-top">
+              <span id="hangar-aircraft-name">F-15C Eagle</span>
+              <span id="hangar-aircraft-role" class="role-tag">FIGHTER</span>
+            </div>
+            <div class="hangar-stats-overlay" id="hangar-stats"></div>
+          </div>
+
+          <div class="ac-panel spw-panel">
+            <h3 class="panel-title">SPECIAL WEAPONS <span>特殊兵装 (2枠自由選択)</span></h3>
+            <div class="spw-slots">
+              <div class="spw-slot">
+                <label for="select-spw-1">SPW SLOT 1</label>
+                <select id="select-spw-1" class="ac-select"></select>
+                <div id="desc-spw-1" class="spw-desc"></div>
+              </div>
+              <div class="spw-slot">
+                <label for="select-spw-2">SPW SLOT 2</label>
+                <select id="select-spw-2" class="ac-select"></select>
+                <div id="desc-spw-2" class="spw-desc"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Aircraft Parameter Tuning + Launch -->
+        <div class="ac-panel sortie-col">
+          <h3 class="panel-title">CUSTOMIZE <span>機体パラメータ調整</span></h3>
+          <p class="panel-note">機動力・速度・耐久力・兵装性能を自由に調整できます（各項目 0.5x 〜 2.0x）。</p>
+          <div id="customize-sliders" class="customize-sliders"></div>
+          <button id="btn-customize-reset" class="ac-btn small" style="width:100%; margin-top:8px;">チューニングを初期化</button>
+
+          <div class="launch-box">
+            <button id="btn-sortie-launch" class="ac-btn primary launch-btn">
+              <span class="btn-code">GO</span>
+              <span class="btn-label">LAUNCH</span>
+              <span class="btn-jp">出撃開始</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       5. PAUSE OVERLAY (Over Game Screen)
+       ========================================================= -->
+  <section id="screen-pause" class="screen overlay-modal">
+    <div class="ac-panel modal-box">
+      <div class="header-code">MISSION PAUSED</div>
+      <h2>PAUSE <span>// 一時停止</span></h2>
+      <div class="menu-stack">
+        <button id="btn-pause-resume" class="ac-btn primary">
+          <span class="btn-code">ESC</span>
+          <span class="btn-label">RESUME</span>
+          <span class="btn-jp">戦闘に戻る</span>
+        </button>
+        <button id="btn-pause-retry" class="ac-btn">
+          <span class="btn-code">RTY</span>
+          <span class="btn-label">RETRY</span>
+          <span class="btn-jp">最初からやり直す</span>
+        </button>
+        <button id="btn-pause-settings" class="ac-btn">
+          <span class="btn-code">OPT</span>
+          <span class="btn-label">OPTIONS</span>
+          <span class="btn-jp">設定画面</span>
+        </button>
+        <button id="btn-pause-sortie" class="ac-btn">
+          <span class="btn-code">HGR</span>
+          <span class="btn-label">SORTIE PREP</span>
+          <span class="btn-jp">出撃準備へ戻る</span>
+        </button>
+        <button id="btn-pause-title" class="ac-btn warn">
+          <span class="btn-code">END</span>
+          <span class="btn-label">TITLE</span>
+          <span class="btn-jp">タイトルへ戻る</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       6. RESULT SCREEN
+       ========================================================= -->
+  <section id="screen-result" class="screen overlay-modal">
+    <div class="ac-panel result-box">
+      <div class="header-code" id="result-status-code">DEBRIEFING</div>
+      <h2 id="result-heading">MISSION ACCOMPLISHED</h2>
+
+      <div class="result-grid">
+        <div class="result-rank-card">
+          <div class="rank-label">EVALUATION RANK</div>
+          <div id="result-rank" class="rank-letter">S</div>
+          <div id="result-difficulty" class="rank-sub">NORMAL (x1.00)</div>
+        </div>
+
+        <div class="result-stats" id="result-stats"></div>
+      </div>
+
+      <div class="result-actions">
+        <button id="btn-result-retry" class="ac-btn">
+          <span class="btn-code">RTY</span>
+          <span class="btn-label">RETRY</span>
+          <span class="btn-jp">再出撃</span>
+        </button>
+        <button id="btn-result-stage" class="ac-btn primary">
+          <span class="btn-code">MAP</span>
+          <span class="btn-label">MISSION SELECT</span>
+          <span class="btn-jp">ステージ選択</span>
+        </button>
+        <button id="btn-result-title" class="ac-btn">
+          <span class="btn-code">TTL</span>
+          <span class="btn-label">TITLE</span>
+          <span class="btn-jp">タイトル</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
